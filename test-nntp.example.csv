@@ -2,18 +2,5 @@
 #
 # Copy this file to test-nntp.csv in the repo root and fill in the values.
 # test-nntp.csv is ignored by git. Never commit a real password.
-#
-# Lines that start with # are documentation or comments. They are not data.
-# The first non-comment line is the column header. Keep the column order.
-# Put one data row for one NNTP server. Quote a value that contains a comma.
-#
-# host        server name or IP address
-# port        NNTP port (119 plain, 563 TLS typical)
-# tls         none, starttls, or tls
-# user        login name; leave empty when the server needs no login
-# pass        password; leave empty when the server needs no login
-# group       Newsgroup for read tests
-# post_group  Newsgroup for posting tests; leave empty to skip posting tests
-# allow_post  1 to run posting tests, 0 to skip them
-# host,port,tls,user,pass,group,post_group,allow_post
-news.newshosting.com,563,tls,51vt96wjg,9xv!$5K4&hpbWuHk9hpbyA%,alt.binaries.test,,0
+host,port,tls,user,pass,group,post_group,allow_post
+news.example.org,119,none,test-user,test-password,alt.test,,0

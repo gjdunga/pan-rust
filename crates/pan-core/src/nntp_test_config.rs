@@ -371,6 +371,19 @@ news.example.org,563,tls,alice,\"p,w\",alt.test,alt.post,1
     }
 
     #[test]
+    fn example_file_is_valid_placeholder() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test-nntp.example.csv");
+        let config = load_test_server(&path).unwrap().unwrap();
+        assert_eq!(config.host, "news.example.org");
+        assert_eq!(config.port, 119);
+        assert_eq!(config.tls, TlsMode::None);
+        assert_eq!(config.user.as_deref(), Some("test-user"));
+        assert_eq!(config.password(), Some("test-password"));
+        assert_eq!(config.group.as_ref().unwrap().as_str(), "alt.test");
+        assert!(!config.allow_post);
+    }
+
+    #[test]
     fn load_from_file() {
         let path = temp_file("load", "host,port,tls\nnews.example.org,119,none\n");
         let config = load_test_server(&path).unwrap().unwrap();
