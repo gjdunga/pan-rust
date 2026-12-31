@@ -15,6 +15,7 @@ pub mod message_id;
 pub mod mime;
 pub mod newsgroup;
 pub mod numbers;
+pub mod nzb;
 pub mod xref;
 
 pub use article::{Article, ArticleError};
@@ -41,4 +42,7 @@ pub use mime::{
 };
 pub use newsgroup::{NewsgroupName, NewsgroupNameError};
 pub use numbers::{Numbers, NumbersError, Range};
+pub use nzb::{
+    ExportError, ExportTarget, Nzb, NzbError, NzbExport, NzbFile, NzbSegment, StubNzbExport,
+};
 pub use xref::{Target, Xref};
