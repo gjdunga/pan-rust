@@ -1,0 +1,13 @@
+[package]
+name = "pan-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Command line tools for the Rust port of Pan"
+
+[[bin]]
+name = "pan-rs"
+path = "src/main.rs"
+
+[dependencies]
+pan-core = { path = "../pan-core" }

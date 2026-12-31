@@ -1,0 +1,33 @@
+//! Core data types for the Pan Usenet newsreader.
+//!
+//! Ported from the GNOME Pan C++ sources under `src/pan/` (GPL-2.0-or-later).
+//! This crate has no platform-specific code, so it builds on Linux and Windows.
+
+pub mod article;
+pub mod article_number;
+pub mod config;
+pub mod connection_limit;
+pub mod headers;
+pub mod logging;
+pub mod message_id;
+pub mod newsgroup;
+pub mod numbers;
+pub mod xref;
+
+pub use article::{Article, ArticleError};
+pub use article_number::{ArticleCount, ArticleNumber, InvalidArticleNumber};
+pub use config::{
+    AppPaths, Config, ConfigError, InvalidLogLevel, InvalidTlsMode, LogLevel, Preferences,
+    ServerConfig, TlsMode,
+};
+pub use connection_limit::{ConnectionLimit, InvalidConnectionLimit};
+pub use headers::{Header, HeaderError, Headers};
+pub use logging::{
+    capture_failed_body, cleanup_old_logs, init_logging, install_panic_hook, read_recent_lines,
+    redact_nntp_line, CapturedFailure, LogGuard, LoggingError, LOG_FILE_PREFIX, LOG_KEEP_DAYS,
+    MAX_FAILED_BODY_BYTES,
+};
+pub use message_id::{MessageId, MessageIdError};
+pub use newsgroup::{NewsgroupName, NewsgroupNameError};
+pub use numbers::{Numbers, NumbersError, Range};
+pub use xref::{Target, Xref};

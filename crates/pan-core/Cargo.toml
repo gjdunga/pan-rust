@@ -1,0 +1,18 @@
+[package]
+name = "pan-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core data types for the Pan Usenet newsreader, ported from C++ to Rust"
+
+[lib]
+name = "pan_core"
+path = "src/lib.rs"
+
+[dependencies]
+directories = "6.0.0"
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.3"
+tracing = "0.1.45"
+tracing-appender = "0.2.6"
+tracing-subscriber = "0.3.24"
