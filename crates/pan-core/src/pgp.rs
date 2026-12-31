@@ -310,10 +310,21 @@ impl PgpKeyStore {
         passphrase: Option<&str>,
     ) -> Result<String, PgpError> {
         fs::create_dir_all(&self.pgp_dir)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = fs::set_permissions(&self.pgp_dir, fs::Permissions::from_mode(0o700));
+        }
         let public_key = secret_key.to_public_key();
         let secret_armor = secret_key.to_armored_string(ArmorOptions::default())?;
         let public_armor = public_key.to_armored_string(ArmorOptions::default())?;
-        fs::write(self.secret_path(), secret_armor)?;
+        let secret_path = self.secret_path();
+        fs::write(&secret_path, secret_armor)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&secret_path, fs::Permissions::from_mode(0o600))?;
+        }
         fs::write(self.public_path(), public_armor)?;
         let fingerprint = secret_key.fingerprint().to_string();
         match passphrase {
@@ -357,10 +368,7 @@ impl PgpKeyStore {
 
     /// Remove the profile key files and the stored passphrase.
     pub fn delete_key(&self) -> Result<(), PgpError> {
-        let fingerprint = self
-            .load_secret_key()
-            .ok()
-            .map(|key| key.fingerprint().to_string());
+        let fingerprint = self.stored_fingerprint();
         for path in [self.secret_path(), self.public_path()] {
             match fs::remove_file(path) {
                 Ok(()) => {}
@@ -372,6 +380,15 @@ impl PgpKeyStore {
             self.secrets.delete(&fingerprint)?;
         }
         Ok(())
+    }
+
+    fn stored_fingerprint(&self) -> Option<String> {
+        if let Ok(key) = self.load_secret_key() {
+            return Some(key.fingerprint().to_string());
+        }
+        let text = fs::read_to_string(self.public_path()).ok()?;
+        let (key, _headers) = SignedPublicKey::from_string(&text).ok()?;
+        Some(key.fingerprint().to_string())
     }
 
     /// Sign a body with the profile key and its stored passphrase.

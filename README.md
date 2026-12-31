@@ -43,21 +43,29 @@ Phase 4 builds release files on GitHub Actions for Linux and Windows.
 
 - `pan_core::article` — `Article` (Message-ID, headers, body bytes).
 - `pan_core::article_number` — `ArticleNumber` and `ArticleCount` (from `pan/general/article_number.*`).
+- `pan_core::binary` — yEnc and uuencode decode, multipart assembly, CRC32 check.
+- `pan_core::cache` — SQLite cache with migrations, cancel rollback, read state, jobs, and a writer thread (ADR 0006, ADR 0007).
 - `pan_core::config` — `Config`, `ServerConfig`, `TlsMode`, `LogLevel`, `Preferences`, `AppPaths` (ADR 0004, ADR 0015, ADR 0016).
 - `pan_core::connection_limit` — `ConnectionLimit` (ADR 0015).
 - `pan_core::headers` — `Header` and `Headers` (parse, unfold, case-insensitive lookup).
+- `pan_core::import` — one-time Pan `~/.pan2` profile import without passwords (ADR 0004).
 - `pan_core::message_id` — `MessageId` with validation.
+- `pan_core::mime` — MIME transfer decoding, charset conversion, and multipart split.
 - `pan_core::logging` — daily log files, log switch and level, secret redaction, failed Article body capture, recent log lines, and panic hook (ADR 0016).
 - `pan_core::newsgroup` — `NewsgroupName` with validation.
 - `pan_core::numbers` — newsrc range set, `mark_one`, `mark_range`, `mark_str`, `to_string`, `clip` (from `pan/usenet-utils/numbers.*`).
+- `pan_core::nzb` — NZB parsing and export stubs (ADR 0010, issue #2).
+- `pan_core::par2` — PAR2 verify, repair, auto-check, and create with `par2rs` (ADR 0017).
+- `pan_core::pgp` — OpenPGP sign, verify, encrypt, decrypt, profile keys, and keyring passphrases (ADR 0008, ADR 0018).
+- `pan_core::scoring` — slrn score file parser, article filters, rules, and watch/ignore thread scoring.
 - `pan_core::xref` — `Xref` targets, `Xref:` header parsing, lookup and removal (from `pan/data/xref.*`).
 
-Tests are copied from Pan's C++ test suites (`numbers-test.cc`, `xref-test.cc`).
+Tests include cases from Pan's C++ test suites (`numbers-test.cc`, `xref-test.cc`, `scorefile-test.cc`).
 
 ## Not ported yet
 
-- NNTP client and server config (`pan/tasks`, `pan/data-impl`).
-- MIME, uuencode, yEnc decoding (`pan/usenet-utils/mime-utils.cc`, `pan/tasks/decoder.cc`).
+- NNTP client and network layer (`pan/tasks`, `pan/data-impl`).
+- CLI commands beyond `numbers` and `xref`.
 - GUI (`pan/gui`).
 
 ## Build and test

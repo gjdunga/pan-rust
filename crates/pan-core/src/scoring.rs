@@ -21,6 +21,7 @@ pub const IGNORE_SCORE: i32 = -9999;
 pub enum ScoreError {
     Io(std::io::Error),
     EmptyInclude,
+    IncludeDepth,
     InvalidNesting(usize),
     InvalidExpires(usize, String),
     MissingSection(usize),
@@ -33,6 +34,7 @@ impl fmt::Display for ScoreError {
         match self {
             ScoreError::Io(err) => write!(f, "score file I/O error: {err}"),
             ScoreError::EmptyInclude => f.write_str("include line has no file name"),
+            ScoreError::IncludeDepth => f.write_str("score file includes are nested too deeply"),
             ScoreError::InvalidNesting(line) => write!(f, "unexpected '}}' on line {line}"),
             ScoreError::InvalidExpires(line, value) => {
                 write!(f, "bad Expires value on line {line}: '{value}'")
@@ -757,7 +759,7 @@ struct Parser<'a> {
 impl<'a> Parser<'a> {
     fn parse_text(&mut self, text: &str, path: &Path) -> Result<(), ScoreError> {
         if self.depth > 16 {
-            return Err(ScoreError::EmptyInclude);
+            return Err(ScoreError::IncludeDepth);
         }
         self.depth += 1;
         let filename = path.display().to_string();
