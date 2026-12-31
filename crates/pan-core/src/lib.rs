@@ -18,6 +18,7 @@ pub mod newsgroup;
 pub mod numbers;
 pub mod nzb;
 pub mod par2;
+pub mod pgp;
 pub mod scoring;
 pub mod xref;
 
@@ -53,6 +54,10 @@ pub use par2::{
     auto_check, auto_check_with_cancel, create_par2, find_par2_index, repair_par2,
     repair_par2_with_cancel, verify_par2, verify_par2_with_cancel, Par2Error, Par2Report,
     Par2State,
+};
+pub use pgp::{
+    decrypt_body, encrypt_body, generate_key as generate_pgp_key, sign_body, verify_signed_body,
+    MemorySecretStore, OsKeyringStore, PgpError, PgpKeyStore, SecretStore,
 };
 pub use scoring::{
     build_score_string_at, filter_articles, thread_score_entry, thread_score_items, AddItem,
