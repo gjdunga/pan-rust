@@ -10,6 +10,7 @@ pub mod cache;
 pub mod config;
 pub mod connection_limit;
 pub mod headers;
+pub mod import;
 pub mod logging;
 pub mod message_id;
 pub mod mime;
@@ -30,6 +31,7 @@ pub use config::{
 };
 pub use connection_limit::{ConnectionLimit, InvalidConnectionLimit};
 pub use headers::{Header, HeaderError, Headers};
+pub use import::{import_pan_profile, ImportError, ImportedProfile, ImportedReadState};
 pub use logging::{
     capture_failed_body, cleanup_old_logs, init_logging, install_panic_hook, read_recent_lines,
     redact_nntp_line, CapturedFailure, LogGuard, LoggingError, LOG_FILE_PREFIX, LOG_KEEP_DAYS,

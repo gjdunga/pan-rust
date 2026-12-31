@@ -16,8 +16,22 @@ use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use crate::article_number::ArticleNumber;
 use crate::message_id::MessageId;
 use crate::newsgroup::NewsgroupName;
+use crate::numbers::Numbers;
 
-const SCHEMA_VERSION: i64 = 1;
+/// The current cache schema version.
+pub const SCHEMA_VERSION: i64 = 2;
+
+const MIGRATION_2: &str = "
+CREATE TABLE IF NOT EXISTS read_state (
+    server TEXT NOT NULL,
+    newsgroup TEXT NOT NULL,
+    ranges TEXT NOT NULL,
+    subscribed INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (server, newsgroup)
+);
+";
+
+const MIGRATIONS: &[&str] = &[MIGRATION_1, MIGRATION_2];
 
 const MIGRATION_1: &str = "
 CREATE TABLE IF NOT EXISTS groups (
@@ -218,10 +232,12 @@ impl Cache {
         let version: i64 = self
             .conn
             .pragma_query_value(None, "user_version", |row| row.get(0))?;
-        if version < 1 {
-            self.conn.execute_batch(MIGRATION_1)?;
-            self.conn
-                .pragma_update(None, "user_version", SCHEMA_VERSION)?;
+        for (index, migration) in MIGRATIONS.iter().enumerate() {
+            let target = index as i64 + 1;
+            if version < target {
+                self.conn.execute_batch(migration)?;
+                self.conn.pragma_update(None, "user_version", target)?;
+            }
         }
         Ok(())
     }
@@ -528,6 +544,56 @@ impl Cache {
         score: i32,
     ) -> Result<bool, CacheError> {
         self.update_flag("score", server, newsgroup, article_number, score)
+    }
+
+    /// Store the read state and subscription flag for one group.
+    pub fn set_read_state(
+        &mut self,
+        server: &str,
+        newsgroup: &NewsgroupName,
+        numbers: &Numbers,
+        subscribed: bool,
+    ) -> Result<(), CacheError> {
+        self.conn.execute(
+            "INSERT INTO read_state (server, newsgroup, ranges, subscribed)
+             VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(server, newsgroup) DO UPDATE SET
+                ranges = excluded.ranges,
+                subscribed = excluded.subscribed",
+            params![
+                server,
+                newsgroup.as_str(),
+                numbers.to_string(),
+                subscribed as i64
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Get the read state and subscription flag for one group.
+    pub fn get_read_state(
+        &self,
+        server: &str,
+        newsgroup: &NewsgroupName,
+    ) -> Result<Option<(Numbers, bool)>, CacheError> {
+        let row = self
+            .conn
+            .query_row(
+                "SELECT ranges, subscribed FROM read_state
+                 WHERE server = ?1 AND newsgroup = ?2",
+                params![server, newsgroup.as_str()],
+                |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)),
+            )
+            .optional()?;
+        match row {
+            None => Ok(None),
+            Some((ranges, subscribed)) => {
+                let numbers = ranges
+                    .parse::<Numbers>()
+                    .map_err(|err| CacheError::InvalidData(err.to_string()))?;
+                Ok(Some((numbers, subscribed != 0)))
+            }
+        }
     }
 
     /// Add one job to the queue.
@@ -857,6 +923,35 @@ mod tests {
         });
         assert!(matches!(result, Err(CacheError::Cancelled)));
         assert!(cache.list_groups().unwrap().is_empty());
+    }
+
+    #[test]
+    fn read_state_round_trip() {
+        let mut cache = Cache::open_in_memory().unwrap();
+        let numbers: Numbers = "1-20,100".parse().unwrap();
+        cache
+            .set_read_state("srv", &group("comp.lang.rust"), &numbers, true)
+            .unwrap();
+        let (got, subscribed) = cache
+            .get_read_state("srv", &group("comp.lang.rust"))
+            .unwrap()
+            .unwrap();
+        assert_eq!(got, numbers);
+        assert!(subscribed);
+        let empty = Numbers::new();
+        cache
+            .set_read_state("srv", &group("comp.lang.rust"), &empty, false)
+            .unwrap();
+        let (got, subscribed) = cache
+            .get_read_state("srv", &group("comp.lang.rust"))
+            .unwrap()
+            .unwrap();
+        assert!(got.ranges().is_empty());
+        assert!(!subscribed);
+        assert!(cache
+            .get_read_state("srv", &group("missing"))
+            .unwrap()
+            .is_none());
     }
 
     #[test]
