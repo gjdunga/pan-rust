@@ -46,6 +46,7 @@ Phase 4 builds release files on GitHub Actions for Linux and Windows.
 - `pan_core::binary` — yEnc and uuencode decode, multipart assembly, CRC32 check.
 - `pan_core::cache` — SQLite cache with migrations, cancel rollback, read state, jobs, and a writer thread (ADR 0006, ADR 0007).
 - `pan_core::config` — `Config`, `ServerConfig`, `TlsMode`, `LogLevel`, `Preferences`, `AppPaths` (ADR 0004, ADR 0015, ADR 0016).
+- `pan_core::connection` — per-Server Connection Limit gate with cancellable connection tasks (ADR 0006, ADR 0015).
 - `pan_core::connection_limit` — `ConnectionLimit` (ADR 0015).
 - `pan_core::headers` — `Header` and `Headers` (parse, unfold, case-insensitive lookup).
 - `pan_core::import` — one-time Pan `~/.pan2` profile import without passwords (ADR 0004).
@@ -53,6 +54,8 @@ Phase 4 builds release files on GitHub Actions for Linux and Windows.
 - `pan_core::mime` — MIME transfer decoding, charset conversion, and multipart split.
 - `pan_core::logging` — daily log files, log switch and level, secret redaction, failed Article body capture, recent log lines, and panic hook (ADR 0016).
 - `pan_core::newsgroup` — `NewsgroupName` with validation.
+- `pan_core::nntp` — async NNTP client with plain TCP, TLS, STARTTLS, AUTHINFO, headers, bodies, XOVER, and posting (ADR 0003).
+- `pan_core::nntp_test_config` — safe parser for the ignored `test-nntp.csv` network test settings.
 - `pan_core::numbers` — newsrc range set, `mark_one`, `mark_range`, `mark_str`, `to_string`, `clip` (from `pan/usenet-utils/numbers.*`).
 - `pan_core::nzb` — NZB parsing and export stubs (ADR 0010, issue #2).
 - `pan_core::par2` — PAR2 verify, repair, auto-check, and create with `par2rs` (ADR 0017).
@@ -64,7 +67,7 @@ Tests include cases from Pan's C++ test suites (`numbers-test.cc`, `xref-test.cc
 
 ## Not ported yet
 
-- NNTP client and network layer (`pan/tasks`, `pan/data-impl`).
+- NNTP task queue and data layer (`pan/tasks`, `pan/data-impl`).
 - CLI commands beyond `numbers` and `xref`.
 - GUI (`pan/gui`).
 

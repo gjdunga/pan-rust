@@ -8,6 +8,7 @@ pub mod article_number;
 pub mod binary;
 pub mod cache;
 pub mod config;
+pub mod connection;
 pub mod connection_limit;
 pub mod headers;
 pub mod import;
@@ -15,6 +16,8 @@ pub mod logging;
 pub mod message_id;
 pub mod mime;
 pub mod newsgroup;
+pub mod nntp;
+pub mod nntp_test_config;
 pub mod numbers;
 pub mod nzb;
 pub mod par2;
@@ -32,6 +35,7 @@ pub use config::{
     AppPaths, Config, ConfigError, InvalidLogLevel, InvalidTlsMode, LogLevel, Preferences,
     ServerConfig, TlsMode,
 };
+pub use connection::{ManagedConnection, ServerConnectionGate};
 pub use connection_limit::{ConnectionLimit, InvalidConnectionLimit};
 pub use headers::{Header, HeaderError, Headers};
 pub use import::{import_pan_profile, ImportError, ImportedProfile, ImportedReadState};
@@ -46,6 +50,10 @@ pub use mime::{
     decode_text, decode_transfer, parse_multipart, MimeError, MimePart,
 };
 pub use newsgroup::{NewsgroupName, NewsgroupNameError};
+pub use nntp::{GroupStatus, NntpClient, NntpError, NntpReply};
+pub use nntp_test_config::{
+    load_test_server, parse_test_server_csv, TestConfigError, TestServerConfig,
+};
 pub use numbers::{Numbers, NumbersError, Range};
 pub use nzb::{
     ExportError, ExportTarget, Nzb, NzbError, NzbExport, NzbFile, NzbSegment, StubNzbExport,
