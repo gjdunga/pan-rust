@@ -10,7 +10,9 @@ name = "pan_core"
 path = "src/lib.rs"
 
 [dependencies]
+base64 = "0.23.1"
 directories = "6.0.0"
+encoding_rs = "0.8.44"
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde = { version = "1.0.230", features = ["derive"] }
 toml = "1.2.3"

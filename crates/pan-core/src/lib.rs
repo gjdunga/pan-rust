@@ -11,6 +11,7 @@ pub mod connection_limit;
 pub mod headers;
 pub mod logging;
 pub mod message_id;
+pub mod mime;
 pub mod newsgroup;
 pub mod numbers;
 pub mod xref;
@@ -30,6 +31,10 @@ pub use logging::{
     MAX_FAILED_BODY_BYTES,
 };
 pub use message_id::{MessageId, MessageIdError};
+pub use mime::{
+    boundary_from_content_type, decode_base64, decode_charset, decode_quoted_printable,
+    decode_text, decode_transfer, parse_multipart, MimeError, MimePart,
+};
 pub use newsgroup::{NewsgroupName, NewsgroupNameError};
 pub use numbers::{Numbers, NumbersError, Range};
 pub use xref::{Target, Xref};
