@@ -17,6 +17,7 @@ pub mod mime;
 pub mod newsgroup;
 pub mod numbers;
 pub mod nzb;
+pub mod scoring;
 pub mod xref;
 
 pub use article::{Article, ArticleError};
@@ -46,5 +47,10 @@ pub use newsgroup::{NewsgroupName, NewsgroupNameError};
 pub use numbers::{Numbers, NumbersError, Range};
 pub use nzb::{
     ExportError, ExportTarget, Nzb, NzbError, NzbExport, NzbFile, NzbSegment, StubNzbExport,
+};
+pub use scoring::{
+    build_score_string_at, filter_articles, thread_score_entry, thread_score_items, AddItem,
+    ArticleInfo, Filter, FilterInfo, MatchKind, Rule, RuleKind, RuleOutcome, RuleSet, ScoreError,
+    ScoreItem, ScoreSection, Scorefile, TextMatch, IGNORE_SCORE, WATCH_SCORE,
 };
 pub use xref::{Target, Xref};
