@@ -5,6 +5,7 @@
 
 pub mod article;
 pub mod article_number;
+pub mod cache;
 pub mod config;
 pub mod connection_limit;
 pub mod headers;
@@ -16,6 +17,7 @@ pub mod xref;
 
 pub use article::{Article, ArticleError};
 pub use article_number::{ArticleCount, ArticleNumber, InvalidArticleNumber};
+pub use cache::{Cache, CacheError, CacheWriter, GroupRecord, HeaderRecord, JobRecord, JobState};
 pub use config::{
     AppPaths, Config, ConfigError, InvalidLogLevel, InvalidTlsMode, LogLevel, Preferences,
     ServerConfig, TlsMode,
